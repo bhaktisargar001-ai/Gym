@@ -1,0 +1,579 @@
+import { useState, useEffect, useRef } from "react";
+
+const useInView = (threshold = 0.15) => {
+  const ref = useRef(null);
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) setInView(true); }, { threshold });
+    if (ref.current) obs.observe(ref.current);
+    return () => obs.disconnect();
+  }, []);
+  return [ref, inView];
+};
+
+const FadeIn = ({ children, delay = 0, className = "" }) => {
+  const [ref, inView] = useInView();
+  return (
+    <div ref={ref} className={className} style={{
+      opacity: inView ? 1 : 0,
+      transform: inView ? "translateY(0)" : "translateY(40px)",
+      transition: `opacity 0.7s ease ${delay}s, transform 0.7s ease ${delay}s`
+    }}>{children}</div>
+  );
+};
+
+const NAV_LINKS = ["Home","About","Services","Plans","Gallery","Contact"];
+
+const SERVICES = [
+  { icon: "🏋️", name: "Weight Training", desc: "Build mass and strength with guided weight programs." },
+  { icon: "💪", name: "Strength Training", desc: "Power-focused routines for peak athletic performance." },
+  { icon: "🎯", name: "Personal Training", desc: "One-on-one coaching tailored to your exact goals." },
+  { icon: "🔥", name: "CrossFit", desc: "High-intensity functional fitness for all levels." },
+  { icon: "🤸", name: "Aerobics", desc: "Cardio-based group sessions that keep you moving." },
+  { icon: "🧘", name: "Yoga Classes", desc: "Mind-body balance through expert-led yoga flows." },
+  { icon: "🚴", name: "Cycling & Cardio", desc: "Indoor cycling and cardio machines for endurance." },
+  { icon: "🥗", name: "Nutrition Consulting", desc: "Personalized diet plans to fuel your transformation." },
+  { icon: "🏅", name: "Private Lessons", desc: "Exclusive sessions for accelerated skill development." },
+  { icon: "♨️", name: "Steam Bath", desc: "Relax and recover with premium steam bath facilities." },
+];
+
+const WHY = [
+  { icon: "🎓", title: "Certified Trainers", desc: "Expert coaches with proven results." },
+  { icon: "⚙️", title: "Modern Equipment", desc: "Latest machines for every muscle group." },
+  { icon: "📋", title: "Personalized Plans", desc: "Programs built around your body and goals." },
+  { icon: "🤝", title: "Friendly Environment", desc: "A community that lifts each other up." },
+  { icon: "✨", title: "Hygiene & Cleanliness", desc: "Spotless facilities maintained daily." },
+  { icon: "🕐", title: "Flexible Timings", desc: "Open daily until 10 PM to fit your schedule." },
+];
+
+const PLANS = [
+  { name: "Basic", price: "₹999", period: "/mo", features: ["Gym Access", "Cardio Zone", "Strength Area"], color: "#666", featured: false },
+  { name: "Standard", price: "₹1,799", period: "/mo", features: ["Gym Access", "Personal Guidance", "CrossFit Sessions", "Locker Room"], color: "#e53e3e", featured: true },
+  { name: "Premium", price: "₹2,999", period: "/mo", features: ["Full Access", "Personal Training", "Nutrition Support", "Steam Bath", "Priority Support"], color: "#c53030", featured: false },
+];
+
+const REVIEWS = [
+  { name: "Rahul M.", text: "Excellent training experience and supportive environment. MAX GYM changed my life completely!", avatar: "R" },
+  { name: "Priya S.", text: "Great equipment and motivating trainers. Every session leaves me energized and stronger.", avatar: "P" },
+  { name: "Aditya K.", text: "Best gym in the area — hands down. Friendly staff, clean space, results guaranteed.", avatar: "A" },
+];
+
+const GALLERY = [
+  { label: "Workout Area", bg: "from-red-900 to-black", icon: "🏋️‍♂️" },
+  { label: "Cardio Section", bg: "from-gray-900 to-red-950", icon: "🚴" },
+  { label: "Strength Zone", bg: "from-red-800 to-gray-900", icon: "💪" },
+  { label: "Members Training", bg: "from-black to-red-900", icon: "👥" },
+  { label: "Equipment", bg: "from-gray-800 to-red-900", icon: "⚙️" },
+  { label: "Steam Bath", bg: "from-red-950 to-gray-800", icon: "♨️" },
+];
+
+export default function MaxGym() {
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [formData, setFormData] = useState({ name: "", email: "", message: "" });
+  const [formSent, setFormSent] = useState(false);
+
+  useEffect(() => {
+    const t = setTimeout(() => setLoading(false), 1800);
+    const onScroll = () => setScrolled(window.scrollY > 60);
+    window.addEventListener("scroll", onScroll);
+    return () => { clearTimeout(t); window.removeEventListener("scroll", onScroll); };
+  }, []);
+
+  const scrollTo = (id) => {
+    setMenuOpen(false);
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleForm = (e) => {
+    e.preventDefault();
+    setFormSent(true);
+    setTimeout(() => setFormSent(false), 3000);
+    setFormData({ name: "", email: "", message: "" });
+  };
+
+  if (loading) return (
+    <div style={{ background: "#0a0a0a", minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
+      <style>{`
+        @keyframes pulseRed { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.15);opacity:0.7} }
+        @keyframes spin { to{transform:rotate(360deg)} }
+        @keyframes fadeIn { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+      `}</style>
+      <div style={{ fontSize: 64, animation: "pulseRed 1s infinite" }}>💪</div>
+      <div style={{ color: "#e53e3e", fontFamily: "'Black Han Sans',sans-serif", fontSize: 32, letterSpacing: 6, marginTop: 16, animation: "fadeIn 0.6s ease 0.3s both" }}>MAX GYM</div>
+      <div style={{ width: 48, height: 48, border: "3px solid #333", borderTop: "3px solid #e53e3e", borderRadius: "50%", animation: "spin 0.8s linear infinite", marginTop: 32 }} />
+    </div>
+  );
+
+  return (
+    <div style={{ background: "#080808", color: "#fff", fontFamily: "'Outfit',sans-serif", overflowX: "hidden" }}>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Black+Han+Sans&display=swap');
+        *{margin:0;padding:0;box-sizing:border-box;scroll-behavior:smooth}
+        ::-webkit-scrollbar{width:4px} ::-webkit-scrollbar-track{background:#111} ::-webkit-scrollbar-thumb{background:#e53e3e;border-radius:2px}
+        .btn-red{background:linear-gradient(135deg,#e53e3e,#c53030);color:#fff;border:none;padding:14px 32px;border-radius:4px;font-family:'Outfit',sans-serif;font-weight:700;font-size:15px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all 0.3s;box-shadow:0 4px 24px rgba(229,62,62,0.4)}
+        .btn-red:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(229,62,62,0.6);background:linear-gradient(135deg,#fc5c5c,#e53e3e)}
+        .btn-outline{background:transparent;color:#fff;border:2px solid rgba(255,255,255,0.6);padding:14px 32px;border-radius:4px;font-family:'Outfit',sans-serif;font-weight:700;font-size:15px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all 0.3s}
+        .btn-outline:hover{background:rgba(255,255,255,0.1);border-color:#fff;transform:translateY(-2px)}
+        .glass{background:rgba(255,255,255,0.04);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.08);border-radius:12px}
+        .service-card:hover{transform:translateY(-8px);border-color:rgba(229,62,62,0.5);background:rgba(229,62,62,0.06)!important}
+        .service-card{transition:all 0.35s}
+        .why-card:hover{transform:translateY(-6px);border-color:rgba(229,62,62,0.4)}
+        .why-card{transition:all 0.3s}
+        .plan-card{transition:all 0.35s}
+        .plan-card:hover{transform:translateY(-8px)}
+        .nav-link{color:rgba(255,255,255,0.7);text-decoration:none;font-weight:600;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;transition:color 0.3s;cursor:pointer}
+        .nav-link:hover{color:#e53e3e}
+        .gallery-item:hover .gallery-overlay{opacity:1}
+        .gallery-overlay{transition:opacity 0.3s}
+        @keyframes heroFloat{0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)}}
+        @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(229,62,62,0.4)} 50%{box-shadow:0 0 0 16px rgba(229,62,62,0)}}
+        @keyframes slideDown{from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:translateY(0)}}
+        @keyframes shimmer{0%{background-position:200% center} 100%{background-position:-200% center}}
+        @media(max-width:768px){
+          .hero-btns{flex-direction:column;gap:12px!important}
+          .services-grid{grid-template-columns:1fr 1fr!important}
+          .why-grid{grid-template-columns:1fr 1fr!important}
+          .plans-grid{grid-template-columns:1fr!important}
+          .gallery-grid{grid-template-columns:1fr 1fr!important}
+          .footer-grid{flex-direction:column;gap:32px!important}
+          .contact-actions{flex-direction:column!important}
+          .nav-desktop{display:none!important}
+          .hero-title{font-size:clamp(36px,8vw,72px)!important}
+        }
+        @media(min-width:769px){.hamburger{display:none!important}}
+      `}</style>
+
+      {/* NAVBAR */}
+      <nav style={{
+        position: "fixed", top: 0, left: 0, right: 0, zIndex: 1000,
+        padding: "0 5vw",
+        background: scrolled ? "rgba(8,8,8,0.97)" : "transparent",
+        backdropFilter: scrolled ? "blur(20px)" : "none",
+        borderBottom: scrolled ? "1px solid rgba(229,62,62,0.2)" : "none",
+        transition: "all 0.4s",
+        display: "flex", alignItems: "center", justifyContent: "space-between",
+        height: 70,
+      }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <span style={{ fontSize: 24 }}>💪</span>
+          <span style={{ fontFamily: "'Black Han Sans',sans-serif", fontSize: 22, color: "#e53e3e", letterSpacing: 3 }}>MAX GYM</span>
+        </div>
+        <div className="nav-desktop" style={{ display: "flex", gap: 36, alignItems: "center" }}>
+          {NAV_LINKS.map(l => (
+            <span key={l} className="nav-link" onClick={() => scrollTo(l.toLowerCase())}>{l}</span>
+          ))}
+          <button className="btn-red" style={{ padding: "10px 24px", fontSize: 13 }} onClick={() => scrollTo("plans")}>Join Now</button>
+        </div>
+        <button className="hamburger" onClick={() => setMenuOpen(!menuOpen)}
+          style={{ background: "none", border: "none", color: "#fff", fontSize: 26, cursor: "pointer" }}>
+          {menuOpen ? "✕" : "☰"}
+        </button>
+      </nav>
+
+      {/* MOBILE MENU */}
+      {menuOpen && (
+        <div style={{
+          position: "fixed", top: 70, left: 0, right: 0, zIndex: 999,
+          background: "rgba(8,8,8,0.98)", backdropFilter: "blur(20px)",
+          padding: "24px 5vw 32px", borderBottom: "1px solid rgba(229,62,62,0.2)",
+          animation: "slideDown 0.3s ease"
+        }}>
+          {NAV_LINKS.map(l => (
+            <div key={l} onClick={() => scrollTo(l.toLowerCase())}
+              style={{ padding: "16px 0", borderBottom: "1px solid rgba(255,255,255,0.06)", color: "rgba(255,255,255,0.8)", fontWeight: 600, letterSpacing: 1.5, fontSize: 15, cursor: "pointer" }}>
+              {l}
+            </div>
+          ))}
+          <button className="btn-red" style={{ marginTop: 20, width: "100%" }} onClick={() => scrollTo("plans")}>Join Now</button>
+        </div>
+      )}
+
+      {/* HERO */}
+      <section id="home" style={{
+        minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center",
+        position: "relative", overflow: "hidden",
+        background: "linear-gradient(135deg, #080808 0%, #1a0000 50%, #080808 100%)"
+      }}>
+        {/* BG grid */}
+        <div style={{
+          position: "absolute", inset: 0, opacity: 0.07,
+          backgroundImage: "linear-gradient(rgba(229,62,62,0.8) 1px, transparent 1px), linear-gradient(90deg, rgba(229,62,62,0.8) 1px, transparent 1px)",
+          backgroundSize: "60px 60px"
+        }} />
+        {/* Radial glow */}
+        <div style={{ position: "absolute", top: "30%", left: "50%", transform: "translate(-50%,-50%)", width: 600, height: 600, background: "radial-gradient(circle, rgba(229,62,62,0.15) 0%, transparent 70%)", pointerEvents: "none" }} />
+        {/* Deco circles */}
+        <div style={{ position: "absolute", top: 80, right: "8%", width: 300, height: 300, border: "1px solid rgba(229,62,62,0.15)", borderRadius: "50%", animation: "heroFloat 6s ease-in-out infinite" }} />
+        <div style={{ position: "absolute", top: 120, right: "12%", width: 200, height: 200, border: "1px solid rgba(229,62,62,0.1)", borderRadius: "50%", animation: "heroFloat 6s ease-in-out infinite 1s" }} />
+        <div style={{ position: "absolute", bottom: 100, left: "5%", width: 150, height: 150, border: "1px solid rgba(229,62,62,0.1)", borderRadius: "50%", animation: "heroFloat 5s ease-in-out infinite 0.5s" }} />
+
+        <div style={{ textAlign: "center", zIndex: 2, padding: "100px 5vw 60px", maxWidth: 900 }}>
+          <div style={{ display: "inline-block", background: "rgba(229,62,62,0.15)", border: "1px solid rgba(229,62,62,0.3)", borderRadius: 40, padding: "8px 20px", marginBottom: 28, fontSize: 13, letterSpacing: 2, color: "#e53e3e", fontWeight: 600 }}>
+            ⭐ 5.0 RATED GYM · GEVRAI, MAHARASHTRA
+          </div>
+          <h1 className="hero-title" style={{
+            fontFamily: "'Black Han Sans',sans-serif",
+            fontSize: "clamp(42px,7vw,86px)",
+            lineHeight: 1.05, marginBottom: 24,
+            background: "linear-gradient(135deg,#ffffff 0%,#ffcccc 40%,#e53e3e 100%)",
+            WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
+            backgroundClip: "text"
+          }}>
+            Transform Your Body.<br />Transform Your Life.
+          </h1>
+          <p style={{ fontSize: "clamp(16px,2vw,20px)", color: "rgba(255,255,255,0.65)", lineHeight: 1.7, maxWidth: 600, margin: "0 auto 40px" }}>
+            Join MAX GYM and unlock your full potential with world-class training, expert coaches, and cutting-edge equipment.
+          </p>
+          <div className="hero-btns" style={{ display: "flex", gap: 16, justifyContent: "center", flexWrap: "wrap" }}>
+            <button className="btn-red" style={{ fontSize: 15, animation: "pulse 2s infinite" }} onClick={() => scrollTo("plans")}>Join Now →</button>
+            <button className="btn-outline" onClick={() => scrollTo("contact")}>Book Free Trial</button>
+          </div>
+          <div style={{ display: "flex", justifyContent: "center", gap: 48, marginTop: 64, flexWrap: "wrap" }}>
+            {[["500+","Members"],["10+","Services"],["5.0★","Rating"],["Open","Daily"]].map(([v,l]) => (
+              <div key={l} style={{ textAlign: "center" }}>
+                <div style={{ fontFamily: "'Black Han Sans',sans-serif", fontSize: 32, color: "#e53e3e" }}>{v}</div>
+                <div style={{ fontSize: 12, letterSpacing: 2, color: "rgba(255,255,255,0.5)", marginTop: 4 }}>{l}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+        {/* Scroll indicator */}
+        <div style={{ position: "absolute", bottom: 32, left: "50%", transform: "translateX(-50%)", display: "flex", flexDirection: "column", alignItems: "center", gap: 8, opacity: 0.5 }}>
+          <span style={{ fontSize: 11, letterSpacing: 2 }}>SCROLL</span>
+          <div style={{ width: 1, height: 40, background: "linear-gradient(to bottom, rgba(229,62,62,0.8), transparent)" }} />
+        </div>
+      </section>
+
+      {/* ABOUT */}
+      <section id="about" style={{ padding: "100px 5vw", background: "#0d0d0d", position: "relative", overflow: "hidden" }}>
+        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 1, background: "linear-gradient(90deg,transparent,rgba(229,62,62,0.5),transparent)" }} />
+        <div style={{ maxWidth: 1200, margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 80, alignItems: "center" }}>
+          <FadeIn>
+            <div style={{ fontSize: 13, letterSpacing: 3, color: "#e53e3e", fontWeight: 700, marginBottom: 16 }}>// ABOUT US</div>
+            <h2 style={{ fontFamily: "'Black Han Sans',sans-serif", fontSize: "clamp(32px,4vw,54px)", lineHeight: 1.1, marginBottom: 28 }}>
+              More Than Just<br /><span style={{ color: "#e53e3e" }}>A Gym</span>
+            </h2>
+            <p style={{ color: "rgba(255,255,255,0.65)", lineHeight: 1.9, fontSize: 16, marginBottom: 24 }}>
+              MAX GYM is dedicated to helping members achieve fitness goals through professional guidance, modern equipment, and personalized training programs.
+            </p>
+            <p style={{ color: "rgba(255,255,255,0.65)", lineHeight: 1.9, fontSize: 16, marginBottom: 36 }}>
+              Whether you're starting your fitness journey or aiming for peak performance, MAX GYM supports you every step of the way.
+            </p>
+            <div style={{ display: "flex", gap: 16 }}>
+              <button className="btn-red" onClick={() => scrollTo("services")}>Our Services</button>
+              <button className="btn-outline" onClick={() => scrollTo("contact")}>Contact Us</button>
+            </div>
+          </FadeIn>
+          <FadeIn delay={0.2}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+              {[
+                { v: "500+", l: "Happy Members" },
+                { v: "10+", l: "Expert Services" },
+                { v: "5★", l: "Google Rating" },
+                { v: "3+", l: "Years Running" },
+              ].map(({ v, l }) => (
+                <div key={l} className="glass" style={{ padding: "28px 20px", textAlign: "center" }}>
+                  <div style={{ fontFamily: "'Black Han Sans',sans-serif", fontSize: 36, color: "#e53e3e" }}>{v}</div>
+                  <div style={{ fontSize: 13, color: "rgba(255,255,255,0.55)", marginTop: 8, letterSpacing: 1 }}>{l}</div>
+                </div>
+              ))}
+            </div>
+          </FadeIn>
+        </div>
+      </section>
+
+      {/* SERVICES */}
+      <section id="services" style={{ padding: "100px 5vw", background: "#080808" }}>
+        <div style={{ maxWidth: 1200, margin: "0 auto" }}>
+          <FadeIn>
+            <div style={{ textAlign: "center", marginBottom: 64 }}>
+              <div style={{ fontSize: 13, letterSpacing: 3, color: "#e53e3e", fontWeight: 700, marginBottom: 12 }}>// WHAT WE OFFER</div>
+              <h2 style={{ fontFamily: "'Black Han Sans',sans-serif", fontSize: "clamp(32px,4vw,54px)" }}>
+                World-Class <span style={{ color: "#e53e3e" }}>Services</span>
+              </h2>
+            </div>
+          </FadeIn>
+          <div className="services-grid" style={{ display: "grid", gridTemplateColumns: "repeat(5,1fr)", gap: 16 }}>
+            {SERVICES.map((s, i) => (
+              <FadeIn key={s.name} delay={i * 0.05}>
+                <div className="glass service-card" style={{ padding: "28px 20px", textAlign: "center", cursor: "default", height: "100%" }}>
+                  <div style={{ fontSize: 36, marginBottom: 14 }}>{s.icon}</div>
+                  <div style={{ fontWeight: 700, fontSize: 14, letterSpacing: 0.5, marginBottom: 8 }}>{s.name}</div>
+                  <div style={{ fontSize: 12, color: "rgba(255,255,255,0.5)", lineHeight: 1.6 }}>{s.desc}</div>
+                </div>
+              </FadeIn>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* WHY CHOOSE US */}
+      <section style={{ padding: "100px 5vw", background: "#0d0d0d", position: "relative" }}>
+        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 1, background: "linear-gradient(90deg,transparent,rgba(229,62,62,0.4),transparent)" }} />
+        <div style={{ maxWidth: 1200, margin: "0 auto" }}>
+          <FadeIn>
+            <div style={{ textAlign: "center", marginBottom: 64 }}>
+              <div style={{ fontSize: 13, letterSpacing: 3, color: "#e53e3e", fontWeight: 700, marginBottom: 12 }}>// OUR EDGE</div>
+              <h2 style={{ fontFamily: "'Black Han Sans',sans-serif", fontSize: "clamp(32px,4vw,54px)" }}>
+                Why Choose <span style={{ color: "#e53e3e" }}>MAX GYM</span>
+              </h2>
+            </div>
+          </FadeIn>
+          <div className="why-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 24 }}>
+            {WHY.map((w, i) => (
+              <FadeIn key={w.title} delay={i * 0.1}>
+                <div className="glass why-card" style={{ padding: "36px 28px", display: "flex", gap: 20, alignItems: "flex-start" }}>
+                  <div style={{ width: 52, height: 52, background: "rgba(229,62,62,0.15)", border: "1px solid rgba(229,62,62,0.3)", borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, flexShrink: 0 }}>{w.icon}</div>
+                  <div>
+                    <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 8 }}>{w.title}</div>
+                    <div style={{ fontSize: 13, color: "rgba(255,255,255,0.55)", lineHeight: 1.6 }}>{w.desc}</div>
+                  </div>
+                </div>
+              </FadeIn>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* MEMBERSHIP PLANS */}
+      <section id="plans" style={{ padding: "100px 5vw", background: "#080808" }}>
+        <div style={{ maxWidth: 1100, margin: "0 auto" }}>
+          <FadeIn>
+            <div style={{ textAlign: "center", marginBottom: 64 }}>
+              <div style={{ fontSize: 13, letterSpacing: 3, color: "#e53e3e", fontWeight: 700, marginBottom: 12 }}>// MEMBERSHIP</div>
+              <h2 style={{ fontFamily: "'Black Han Sans',sans-serif", fontSize: "clamp(32px,4vw,54px)" }}>
+                Choose Your <span style={{ color: "#e53e3e" }}>Plan</span>
+              </h2>
+              <p style={{ color: "rgba(255,255,255,0.5)", marginTop: 16, fontSize: 15 }}>Transparent pricing. No hidden fees. Cancel anytime.</p>
+            </div>
+          </FadeIn>
+          <div className="plans-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 24 }}>
+            {PLANS.map((p, i) => (
+              <FadeIn key={p.name} delay={i * 0.15}>
+                <div className="plan-card" style={{
+                  background: p.featured ? "linear-gradient(135deg, rgba(229,62,62,0.15), rgba(197,48,48,0.08))" : "rgba(255,255,255,0.03)",
+                  border: p.featured ? "1px solid rgba(229,62,62,0.5)" : "1px solid rgba(255,255,255,0.07)",
+                  borderRadius: 16, padding: "40px 32px",
+                  position: "relative", overflow: "hidden"
+                }}>
+                  {p.featured && (
+                    <div style={{ position: "absolute", top: 16, right: 16, background: "#e53e3e", color: "#fff", fontSize: 11, fontWeight: 700, letterSpacing: 1.5, padding: "4px 12px", borderRadius: 40 }}>POPULAR</div>
+                  )}
+                  <div style={{ fontSize: 13, letterSpacing: 2, color: "#e53e3e", fontWeight: 700, marginBottom: 8 }}>{p.name.toUpperCase()}</div>
+                  <div style={{ display: "flex", alignItems: "flex-end", gap: 4, marginBottom: 28 }}>
+                    <span style={{ fontFamily: "'Black Han Sans',sans-serif", fontSize: 48, color: "#fff" }}>{p.price}</span>
+                    <span style={{ color: "rgba(255,255,255,0.4)", marginBottom: 8 }}>{p.period}</span>
+                  </div>
+                  <div style={{ borderTop: "1px solid rgba(255,255,255,0.08)", paddingTop: 24, marginBottom: 28 }}>
+                    {p.features.map(f => (
+                      <div key={f} style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
+                        <div style={{ width: 20, height: 20, background: "rgba(229,62,62,0.2)", border: "1px solid rgba(229,62,62,0.4)", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, color: "#e53e3e", flexShrink: 0 }}>✓</div>
+                        <span style={{ fontSize: 14, color: "rgba(255,255,255,0.75)" }}>{f}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <button className={p.featured ? "btn-red" : "btn-outline"} style={{ width: "100%" }} onClick={() => scrollTo("contact")}>
+                    Get Started
+                  </button>
+                </div>
+              </FadeIn>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* REVIEWS */}
+      <section style={{ padding: "100px 5vw", background: "#0d0d0d", position: "relative" }}>
+        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 1, background: "linear-gradient(90deg,transparent,rgba(229,62,62,0.4),transparent)" }} />
+        <div style={{ maxWidth: 1100, margin: "0 auto" }}>
+          <FadeIn>
+            <div style={{ textAlign: "center", marginBottom: 16 }}>
+              <div style={{ fontSize: 13, letterSpacing: 3, color: "#e53e3e", fontWeight: 700, marginBottom: 12 }}>// TESTIMONIALS</div>
+              <h2 style={{ fontFamily: "'Black Han Sans',sans-serif", fontSize: "clamp(32px,4vw,54px)" }}>
+                What Members <span style={{ color: "#e53e3e" }}>Say</span>
+              </h2>
+              <div style={{ display: "flex", justifyContent: "center", gap: 4, marginTop: 20, fontSize: 28 }}>{"⭐".repeat(5)}</div>
+              <div style={{ fontFamily: "'Black Han Sans',sans-serif", fontSize: 40, color: "#e53e3e", marginTop: 8 }}>5.0</div>
+              <div style={{ fontSize: 13, color: "rgba(255,255,255,0.4)", letterSpacing: 1 }}>BASED ON 3 REVIEWS</div>
+            </div>
+          </FadeIn>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(280px,1fr))", gap: 24, marginTop: 48 }}>
+            {REVIEWS.map((r, i) => (
+              <FadeIn key={r.name} delay={i * 0.15}>
+                <div className="glass" style={{ padding: "32px 28px" }}>
+                  <div style={{ fontSize: 18, marginBottom: 16 }}>⭐⭐⭐⭐⭐</div>
+                  <p style={{ color: "rgba(255,255,255,0.75)", lineHeight: 1.7, fontSize: 15, fontStyle: "italic", marginBottom: 20 }}>"{r.text}"</p>
+                  <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                    <div style={{ width: 40, height: 40, background: "linear-gradient(135deg,#e53e3e,#c53030)", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: 16 }}>{r.avatar}</div>
+                    <div style={{ fontWeight: 600, fontSize: 14 }}>{r.name}</div>
+                  </div>
+                </div>
+              </FadeIn>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* GALLERY */}
+      <section id="gallery" style={{ padding: "100px 5vw", background: "#080808" }}>
+        <div style={{ maxWidth: 1200, margin: "0 auto" }}>
+          <FadeIn>
+            <div style={{ textAlign: "center", marginBottom: 64 }}>
+              <div style={{ fontSize: 13, letterSpacing: 3, color: "#e53e3e", fontWeight: 700, marginBottom: 12 }}>// INSIDE MAX GYM</div>
+              <h2 style={{ fontFamily: "'Black Han Sans',sans-serif", fontSize: "clamp(32px,4vw,54px)" }}>
+                Our <span style={{ color: "#e53e3e" }}>Gallery</span>
+              </h2>
+            </div>
+          </FadeIn>
+          <div className="gallery-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 16 }}>
+            {GALLERY.map((g, i) => (
+              <FadeIn key={g.label} delay={i * 0.08}>
+                <div className="gallery-item" style={{ position: "relative", borderRadius: 12, overflow: "hidden", aspectRatio: "4/3", cursor: "pointer" }}>
+                  <div style={{
+                    width: "100%", height: "100%",
+                    background: `linear-gradient(135deg, ${g.bg.replace("from-","").replace("to-","").replace(/-\d+/g, m => `var(--${m.slice(1)})`).split(" ").join(",")})`,
+                    backgroundImage: `linear-gradient(135deg, #1a0000, #0a0a0a)`,
+                    display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+                    fontSize: 48,
+                    border: "1px solid rgba(255,255,255,0.06)"
+                  }}>
+                    <span>{g.icon}</span>
+                    <div style={{ position: "absolute", inset: 0, background: "radial-gradient(circle at center, rgba(229,62,62,0.1), transparent 70%)" }} />
+                    <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: "20px", background: "linear-gradient(to top,rgba(0,0,0,0.8),transparent)" }}>
+                      <div style={{ fontSize: 13, fontWeight: 600, letterSpacing: 1 }}>{g.label}</div>
+                    </div>
+                  </div>
+                  <div className="gallery-overlay" style={{ position: "absolute", inset: 0, background: "rgba(229,62,62,0.15)", opacity: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    <div style={{ width: 50, height: 50, border: "2px solid #fff", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 }}>+</div>
+                  </div>
+                </div>
+              </FadeIn>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CONTACT */}
+      <section id="contact" style={{ padding: "100px 5vw", background: "#0d0d0d", position: "relative" }}>
+        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 1, background: "linear-gradient(90deg,transparent,rgba(229,62,62,0.4),transparent)" }} />
+        <div style={{ maxWidth: 1100, margin: "0 auto" }}>
+          <FadeIn>
+            <div style={{ textAlign: "center", marginBottom: 64 }}>
+              <div style={{ fontSize: 13, letterSpacing: 3, color: "#e53e3e", fontWeight: 700, marginBottom: 12 }}>// GET IN TOUCH</div>
+              <h2 style={{ fontFamily: "'Black Han Sans',sans-serif", fontSize: "clamp(32px,4vw,54px)" }}>
+                Contact <span style={{ color: "#e53e3e" }}>MAX GYM</span>
+              </h2>
+            </div>
+          </FadeIn>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 48 }}>
+            <FadeIn>
+              <div className="glass" style={{ padding: "40px 36px" }}>
+                <h3 style={{ fontFamily: "'Black Han Sans',sans-serif", fontSize: 24, marginBottom: 24 }}>Send a Message</h3>
+                {formSent ? (
+                  <div style={{ textAlign: "center", padding: "40px 0" }}>
+                    <div style={{ fontSize: 48, marginBottom: 16 }}>✅</div>
+                    <div style={{ fontWeight: 700, fontSize: 18, color: "#e53e3e" }}>Message Sent!</div>
+                    <div style={{ color: "rgba(255,255,255,0.5)", marginTop: 8 }}>We'll get back to you soon.</div>
+                  </div>
+                ) : (
+                  <div>
+                    {["name","email"].map(field => (
+                      <input key={field} type={field === "email" ? "email" : "text"} placeholder={field.charAt(0).toUpperCase()+field.slice(1)}
+                        value={formData[field]} onChange={e => setFormData(p => ({...p,[field]:e.target.value}))}
+                        style={{ width: "100%", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, padding: "14px 18px", color: "#fff", fontSize: 14, outline: "none", marginBottom: 16, fontFamily: "'Outfit',sans-serif", transition: "border 0.3s" }}
+                        onFocus={e => e.target.style.borderColor="rgba(229,62,62,0.5)"}
+                        onBlur={e => e.target.style.borderColor="rgba(255,255,255,0.1)"}
+                      />
+                    ))}
+                    <textarea placeholder="Your message..." rows={4} value={formData.message}
+                      onChange={e => setFormData(p => ({...p,message:e.target.value}))}
+                      style={{ width: "100%", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, padding: "14px 18px", color: "#fff", fontSize: 14, outline: "none", marginBottom: 20, fontFamily: "'Outfit',sans-serif", resize: "vertical", transition: "border 0.3s" }}
+                      onFocus={e => e.target.style.borderColor="rgba(229,62,62,0.5)"}
+                      onBlur={e => e.target.style.borderColor="rgba(255,255,255,0.1)"}
+                    />
+                    <button className="btn-red" style={{ width: "100%" }} onClick={handleForm}>Send Message →</button>
+                  </div>
+                )}
+              </div>
+            </FadeIn>
+            <FadeIn delay={0.2}>
+              <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+                <div className="glass" style={{ padding: "28px 28px" }}>
+                  <div style={{ fontSize: 20, marginBottom: 12 }}>📍</div>
+                  <div style={{ fontWeight: 700, marginBottom: 4 }}>Location</div>
+                  <div style={{ color: "rgba(255,255,255,0.6)", fontSize: 14, lineHeight: 1.6 }}>Gajanan Nagar, Gevrai<br />Maharashtra 431127</div>
+                </div>
+                <div className="glass" style={{ padding: "28px 28px" }}>
+                  <div style={{ fontSize: 20, marginBottom: 12 }}>🕐</div>
+                  <div style={{ fontWeight: 700, marginBottom: 4 }}>Timings</div>
+                  <div style={{ color: "rgba(255,255,255,0.6)", fontSize: 14, lineHeight: 1.6 }}>Open Daily<br />Closes at 10:00 PM</div>
+                </div>
+                <div className="glass" style={{ padding: "28px 28px" }}>
+                  <div style={{ fontWeight: 700, marginBottom: 16 }}>Reach Us</div>
+                  <div className="contact-actions" style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+                    <a href="tel:+91" className="btn-red" style={{ textDecoration: "none", padding: "12px 20px", fontSize: 13, flex: 1, textAlign: "center" }}>📞 Call Now</a>
+                    <a href="https://maps.google.com/?q=Gajanan+Nagar,Gevrai,Maharashtra+431127" target="_blank" rel="noreferrer" className="btn-outline" style={{ textDecoration: "none", padding: "12px 20px", fontSize: 13, flex: 1, textAlign: "center" }}>🗺 Directions</a>
+                    <a href="https://wa.me/91" target="_blank" rel="noreferrer" style={{ background: "linear-gradient(135deg,#25D366,#128C7E)", color: "#fff", border: "none", padding: "12px 20px", borderRadius: 4, fontSize: 13, fontWeight: 700, letterSpacing: 1, cursor: "pointer", textDecoration: "none", flex: 1, textAlign: "center", display: "block", transition: "all 0.3s" }}>💬 WhatsApp</a>
+                  </div>
+                </div>
+              </div>
+            </FadeIn>
+          </div>
+        </div>
+      </section>
+
+      {/* FOOTER */}
+      <footer style={{ background: "#050505", borderTop: "1px solid rgba(229,62,62,0.2)", padding: "60px 5vw 32px" }}>
+        <div className="footer-grid" style={{ maxWidth: 1100, margin: "0 auto", display: "flex", gap: 48, justifyContent: "space-between", flexWrap: "wrap", marginBottom: 48 }}>
+          <div style={{ maxWidth: 280 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
+              <span style={{ fontSize: 28 }}>💪</span>
+              <span style={{ fontFamily: "'Black Han Sans',sans-serif", fontSize: 26, color: "#e53e3e", letterSpacing: 3 }}>MAX GYM</span>
+            </div>
+            <p style={{ color: "rgba(255,255,255,0.45)", fontSize: 14, lineHeight: 1.7 }}>Transform your body and life with world-class training at MAX GYM, Gevrai.</p>
+            <div style={{ display: "flex", gap: 12, marginTop: 20 }}>
+              {["📘","📸","🐦","▶️"].map((icon, i) => (
+                <div key={i} style={{ width: 36, height: 36, background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", fontSize: 16, transition: "all 0.3s" }}
+                  onMouseEnter={e => { e.target.style.background = "rgba(229,62,62,0.2)"; e.target.style.borderColor = "rgba(229,62,62,0.4)"; }}
+                  onMouseLeave={e => { e.target.style.background = "rgba(255,255,255,0.06)"; e.target.style.borderColor = "rgba(255,255,255,0.1)"; }}
+                >{icon}</div>
+              ))}
+            </div>
+          </div>
+          <div>
+            <div style={{ fontWeight: 700, letterSpacing: 2, fontSize: 12, color: "#e53e3e", marginBottom: 16 }}>QUICK LINKS</div>
+            {NAV_LINKS.map(l => (
+              <div key={l} onClick={() => scrollTo(l.toLowerCase())}
+                style={{ color: "rgba(255,255,255,0.5)", fontSize: 14, marginBottom: 10, cursor: "pointer", transition: "color 0.3s" }}
+                onMouseEnter={e => e.target.style.color="#e53e3e"}
+                onMouseLeave={e => e.target.style.color="rgba(255,255,255,0.5)"}
+              >{l}</div>
+            ))}
+          </div>
+          <div>
+            <div style={{ fontWeight: 700, letterSpacing: 2, fontSize: 12, color: "#e53e3e", marginBottom: 16 }}>SERVICES</div>
+            {SERVICES.slice(0,6).map(s => (
+              <div key={s.name} style={{ color: "rgba(255,255,255,0.5)", fontSize: 14, marginBottom: 10 }}>{s.name}</div>
+            ))}
+          </div>
+          <div>
+            <div style={{ fontWeight: 700, letterSpacing: 2, fontSize: 12, color: "#e53e3e", marginBottom: 16 }}>INFO</div>
+            <div style={{ color: "rgba(255,255,255,0.5)", fontSize: 14, lineHeight: 1.8 }}>
+              <div>📍 Gajanan Nagar, Gevrai</div>
+              <div>Maharashtra 431127</div>
+              <div style={{ marginTop: 12 }}>🕐 Open Daily</div>
+              <div>Closes at 10:00 PM</div>
+              <div style={{ marginTop: 12 }}>⭐ 5.0 Google Rating</div>
+            </div>
+          </div>
+        </div>
+        <div style={{ borderTop: "1px solid rgba(255,255,255,0.06)", paddingTop: 24, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
+          <div style={{ color: "rgba(255,255,255,0.35)", fontSize: 13 }}>© MAX GYM 2026. All Rights Reserved.</div>
+          <div style={{ color: "rgba(255,255,255,0.25)", fontSize: 12, letterSpacing: 1 }}>GAJANAN NAGAR · GEVRAI · MAHARASHTRA</div>
+        </div>
+      </footer>
+    </div>
+  );
+}
